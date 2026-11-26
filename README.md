@@ -134,7 +134,7 @@ Run it and you get `mwe_statashiny.html` (open this), plus `shiny_table.html` an
 | Command | What it makes |
 | --- | --- |
 | `statashiny, title(...) replace` | Start a new dashboard |
-| `statashiny ID, output(table) vars(...)` | Searchable/sortable DataTable from variables in memory |
+| `statashiny ID, output(table) [vars(...)]` | Searchable/sortable DataTable from variables in memory (all of them when `vars()` is omitted) |
 | `statashiny ID, output(table) vars(...) toggles` | …plus auto checkboxes to show/hide each column |
 | `statashiny ID, output(val) label(...) [prefix() suffix()]` | A value "card" that JavaScript fills in |
 | `statashiny ID, output(raw) label("<...html...>")` | Drop in arbitrary HTML (e.g. a chart container) |
@@ -160,6 +160,8 @@ Because Pages serves over `https://`, the `file://` iframe restriction disappear
 ---
 
 ## Changes
+
+- 1.5.5 (26 Nov 2026): `output(table)` without `vars()` shows every variable in memory. It used to stop at `build` with r(111), or at once with "varlist required" when `toggles` was given.
 
 - 1.5.4 (9 Nov 2026): the abbreviations `c()`, `o(raw)` and `l()` work; they were accepted and silently dropped. `calc()` code wrapped in compound quotes reaches the page without the delimiters (they were a JavaScript syntax error that disabled the whole dashboard). Double quotes in `title()`, `label()`, `prefix()` and `suffix()` no longer stop the command. `min()` and `max()` are written only when given; they used to default to -1000 and 1000, which capped larger values. An unknown `input()` or `output()` type is an error. `export()` expands a leading `~` and accepts backslash and UNC paths.
 

@@ -1,3 +1,8 @@
+*! version 1.5.5  26nov2026  Eric A. Booth
+*! - output(table) without vars() shows every variable in memory, as the
+*!   optional vars() implied.  It used to register an empty list, so -build-
+*!   stopped with r(111) and -toggles- with "varlist required".  With no
+*!   variables loaded, the error now says so and names vars().
 *! version 1.5.4  09nov2026  Eric A. Booth
 *! - the abbreviations c() for calc(), o(raw) for output(raw) and l() for
 *!   label() work; they were accepted and silently dropped.
@@ -98,6 +103,11 @@ program define statashiny
             _statashiny_output_val, id("`id'") label(`"`macval(label)'"') prefix(`"`macval(prefix)'"') suffix(`"`macval(suffix)'"')
         }
         else if "`output'" == "table" {
+            * No vars(): the table shows every variable in memory.  The list
+            * used to stay empty, so -toggles- stopped with "varlist required"
+            * and -build- with r(111).  Expand it here so the table and its
+            * toggles agree.
+            if "`vars'" == "" _statashiny_allvars vars
             _statashiny_output_table, id("`id'") label(`"`macval(label)'"')
             _statashiny_data_from_memory, id("`id'") vars(`vars')
             if "`toggles'" != "" {
@@ -220,7 +230,21 @@ end
 
 program define _statashiny_data_from_memory
     syntax, Id(string) [Vars(varlist)]
+    if "`vars'" == "" _statashiny_allvars vars
     global S_table_list "$S_table_list `id':`vars'|"
+end
+
+* the default table varlist: every variable in memory, put in local `1' of
+* the caller.  With no variables loaded there is nothing to default to.
+program define _statashiny_allvars
+    if c(k) == 0 {
+        di as error "statashiny: output(table) without vars() shows every variable in memory,"
+        di as error "  but no variables are loaded. Load the data first, or name the"
+        di as error "  variables with vars(varlist)."
+        exit 111
+    }
+    unab all : _all
+    c_local `1' `all'
 end
 
 program define _statashiny_calc
@@ -327,7 +351,7 @@ program define _statashiny_build
         if "`entry'" == "|" continue
         local id = substr("`entry'", 1, strpos("`entry'", ":")-1)
         local vars = substr("`entry'", strpos("`entry'", ":")+1, .)
-        if "`vars'" == "" local vars _all
+        if "`vars'" == "" capture unab vars : _all
         * Every table is written from the data in memory AT BUILD TIME, not from
         * whatever was loaded when output(table) was called.  Registering two
         * tables from two different datasets therefore fails here with a bare

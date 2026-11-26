@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.5.4 09nov2026 Eric A. Booth}{...}
+{* *! version 1.5.5 26nov2026 Eric A. Booth}{...}
 {viewerjumpto "Syntax" "statashiny##syntax"}{...}
 {viewerjumpto "Options" "statashiny##options"}{...}
 {viewerjumpto "Description" "statashiny##description"}{...}
@@ -81,6 +81,7 @@ so by default the input has no lower or upper limit. {opt step()} defaults to
 
 {phang}
 {opt vars(varlist)}: Specifies variables from Stata memory to include in an {opt output(table)}.
+Without {opt vars()}, the table shows every variable in memory when {opt output(table)} runs.
 Labeled numeric variables display their value-label text (e.g. {cmd:Foreign} instead of {cmd:1});
 unlabeled values fall back to the number, string variables are shown as-is, and missing values
 are blank. Text with quotes, apostrophes, backslashes, line breaks, or {cmd:<} characters (such as
@@ -536,6 +537,10 @@ widths to work from, so ask it to recompute them when it becomes visible.{p_end}
 
 {marker changes}{...}
 {title:Changes}
+
+{phang}1.5.5 (26nov2026): {opt output(table)} without {opt vars()} shows every
+variable in memory; it stopped at {cmd:build} with r(111), or at once with
+"varlist required" when {opt toggles} was given.{p_end}
 
 {phang}1.5.4 (09nov2026): the abbreviations {cmd:c()}, {cmd:o(raw)} and
 {cmd:l()} work (they were silently dropped); compound-quoted {opt calc()} code
