@@ -31,6 +31,12 @@ And because the output is plain HTML with CDN-loaded libraries, **there's nothin
 `statashiny` is **standalone** — for basic dashboards it has no Stata dependencies (the interactive libraries load from public CDNs in the browser at view time).
 
 ```stata
+ssc install statashiny
+```
+
+To install the development version from this repository instead:
+
+```stata
 net install statashiny, from("https://raw.githubusercontent.com/ericabooth/StataShiny-public/main/") replace force
 discard
 which statashiny
