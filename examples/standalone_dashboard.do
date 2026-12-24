@@ -2,8 +2,8 @@
 * standalone_dashboard.do
 *
 *   The simplest possible statashiny use -- NO webdoc2 required.
-*   Builds one self-contained .html dashboard with a searchable,
-*   sortable data table. Double-click the output to open it.
+*   Builds one .html dashboard with a searchable, sortable data table.
+*   Double-click the output to open it.
 *
 *   Run it line by line, or:   do standalone_dashboard.do
 *--------------------------------------------------------------------*
@@ -19,7 +19,7 @@ label var length  "Mean Length (in)"
 label var n       "Number of Cars"
 
 * 2. Build the dashboard
-*    - first call sets the title and (replace) starts a fresh file
+*    - first call sets the title and (replace) clears any earlier dashboard
 *    - second call defines a table fed by variables in memory
 *    - third call writes the .html and opens it in your browser
 statashiny, title("Auto Summary Table") replace

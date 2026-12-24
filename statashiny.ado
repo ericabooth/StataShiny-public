@@ -1,46 +1,21 @@
 *! version 1.5.5  26nov2026  Eric A. Booth
-*! - output(table) without vars() shows every variable in memory, as the
-*!   optional vars() implied.  It used to register an empty list, so -build-
-*!   stopped with r(111) and -toggles- with "varlist required".  With no
-*!   variables loaded, the error now says so and names vars().
-*! version 1.5.4  09nov2026  Eric A. Booth
-*! - the abbreviations c() for calc(), o(raw) for output(raw) and l() for
-*!   label() work; they were accepted and silently dropped.
-*! - calc() code wrapped in compound quotes (needed when the JavaScript holds a
-*!   double quote) reaches the page without the delimiters, which used to be a
-*!   JS syntax error that disabled the whole dashboard.  Options are found by a
-*!   quote-aware scan, so calc( or label( inside the text no longer misroutes.
-*! - title(), subtitle(), label(), prefix() and suffix() may contain double
-*!   quotes (they stopped with r(198) or "unmatched quote").
-*! - min() and max() are written only when given; the undocumented -1000/1000
-*!   defaults capped larger values.
-*! - an unknown input() or output() type is an error instead of a no-op.
-*! - build export() expands a leading ~ and treats a leading backslash (also
-*!   a \\server UNC path) as absolute.
-*! version 1.5.3  09nov2026  Eric A. Booth
-*! - escape line breaks (LF, CR, U+2028, U+2029) and "<" in string values,
-*!   variable labels and value labels.  A free-text value with a line break,
-*!   or one holding </script>, broke the whole <script> block, so every table
-*!   on the page rendered empty while -build- reported success.  All escaping
-*!   now goes through one Mata helper, _statashiny_jsesc().
-*! version 1.5.2  02aug2026  Eric A. Booth
-*! - also escape the double quote.  A value or label containing one, e.g. a
-*!   6" pipe or a label like the "quoted" column, aborted -build- with r(198)
-*!   and left a truncated .html on disk.  It is emitted as the JS escape
-*!   backslash-u-0022, so no quote character survives into the Stata string
-*!   that -file write- has to parse.
-*! version 1.5.1  02aug2026  Eric A. Booth
-*! - escape ' and \ in string values, variable labels and value labels before
-*!   they reach the generated JavaScript.  A value like O'Brien, or a label like
-*!   "Client's score", used to close the JS string early: the whole data array
-*!   then failed to parse and the table rendered empty.
-*! - build reports how many controls and panels it wrote, so a dashboard built
-*!   without -replace- no longer silently inherits the previous one's panels.
-*! - build explains itself when a table asks for variables that are not in
-*!   memory, instead of stopping on a bare "variable ... not found".
-*! version 1.5.0  26may2026  Eric A. Booth
-*! - output(table) now emits value-label text for labeled numeric variables
-*!   (e.g. "Foreign" instead of 1); falls back to the number when unlabeled.
+*! statashiny: build interactive HTML dashboards and data tables from Stata
+* Version list
+*  1.5.5  26nov2026  output(table) without vars() shows every variable in
+*                    memory.
+*  1.5.4  09nov2026  The abbreviations c(), o(raw), and l() work; text options
+*                    and calc() code may contain double quotes; a number input
+*                    now has no limits unless min() or max() is given; an
+*                    unknown input() or output() type is an error; export()
+*                    accepts ~, backslash, and UNC paths.
+*  1.5.3  09nov2026  String values and labels may contain line breaks and
+*                    a closing script tag.
+*  1.5.2  02aug2026  String values and labels may contain double quotes.
+*  1.5.1  02aug2026  String values and labels may contain apostrophes and
+*                    backslashes; build reports how many controls and panels
+*                    it wrote.
+*  1.5.0  26may2026  output(table) shows the value-label text of labeled
+*                    numeric variables.
 program define statashiny
     version 16
 

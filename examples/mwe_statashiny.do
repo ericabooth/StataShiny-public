@@ -19,7 +19,6 @@
 *   Requirements: webdoc (SSC), webdoc2, and statashiny all on the adopath.
 *
 *   House rules that keep webdoc2 happy:
-*     - wdinit NAME, replace   uses a BARE name (never quoted)
 *     - statashiny / wdiframe lines go OUTSIDE any wd/button block
 *     - iframe targets must sit in the SAME folder as the report
 *--------------------------------------------------------------------*
@@ -48,11 +47,11 @@ statashiny, build export("shiny_table.html")
 
 *====================================================================*
 * STEP 2.  Build the interactive VISUALIZATION widget (statashiny)    *
-*          A live histogram simulator: move the sliders and the       *
+*          A live histogram simulator: change the inputs and the      *
 *          Chart.js bar chart redraws in the browser.                 *
 *====================================================================*
 statashiny, title("Live Histogram Simulator") replace ///
-    subtitle("Drag the inputs -- the chart redraws instantly")
+    subtitle("Change the inputs and the chart redraws")
 statashiny obs,  input(num) label("Sample Size")    val(1000) min(100) step(100)
 statashiny bins, input(num) label("Number of Bins") val(20)   min(5)   max(50)
 statashiny chart_container, output(val) label("Simulated Normal Histogram")
@@ -86,7 +85,7 @@ wdnavdropdown Sections
     wdnavdropdownitem Table        , href(#interactive-table)
     wdnavdropdownitem Visualization, href(#interactive-visualization)
 wdnavdropdownclose
-wdnavitem GitHub Pages demo , href(https://ericabooth.github.io/statashiny_Example_Site/)
+wdnavitem GitHub Pages demo , href(https://ericabooth.github.io/StataShiny_Example_Site/)
 wdnavbarclose
 
 * ---- Overview ----
@@ -118,7 +117,7 @@ wdiframe shiny_table.html, height(480px)
 
 * ---- Interactive VISUALIZATION (statashiny via iframe) ----
 wputh1 Interactive Visualization
-wput Move the sliders to change the simulated sample size and bin count. The Chart.js histogram redraws instantly in your browser.
+wput Change the sample size and the number of bins. The Chart.js histogram redraws in your browser.
 wdiframe shiny_viz.html, height(620px)
 
 webdoc close

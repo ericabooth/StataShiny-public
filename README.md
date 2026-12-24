@@ -5,7 +5,7 @@
 `statashiny` turns Stata variables and coefficients into a single `.html` file with live, interactive widgets:
 
 - **Searchable, sortable data tables** (powered by DataTables)
-- **Live charts** that recompute in the browser as you move sliders (powered by Chart.js)
+- **Live charts** that recompute in the browser as the reader changes an input (powered by Chart.js)
 - **Value cards, numeric inputs, checkboxes** laid out with Bootstrap 5
 
 You write Stata; `statashiny` writes the HTML, CSS, and JavaScript. The output is one portable file (it loads its libraries from CDNs, so the viewer needs internet) you can email, drop on a shared drive, host on GitHub Pages, or embed inside a [`webdoc2`](https://github.com/ericabooth/webdoc2-stata-public) report with an `<iframe>`.
@@ -37,7 +37,7 @@ ssc install statashiny
 To install the development version from this repository instead:
 
 ```stata
-net install statashiny, from("https://raw.githubusercontent.com/ericabooth/StataShiny-public/main/") replace force
+net install statashiny, from("https://raw.githubusercontent.com/ericabooth/StataShiny-public/main/") replace
 discard
 which statashiny
 help statashiny
@@ -161,11 +161,9 @@ Because Pages serves over `https://`, the `file://` iframe restriction disappear
 
 ## Changes
 
-- 1.5.5 (26 Nov 2026): `output(table)` without `vars()` shows every variable in memory. It used to stop at `build` with r(111), or at once with "varlist required" when `toggles` was given.
-
-- 1.5.4 (9 Nov 2026): the abbreviations `c()`, `o(raw)` and `l()` work; they were accepted and silently dropped. `calc()` code wrapped in compound quotes reaches the page without the delimiters (they were a JavaScript syntax error that disabled the whole dashboard). Double quotes in `title()`, `label()`, `prefix()` and `suffix()` no longer stop the command. `min()` and `max()` are written only when given; they used to default to -1000 and 1000, which capped larger values. An unknown `input()` or `output()` type is an error. `export()` expands a leading `~` and accepts backslash and UNC paths.
-
-- 1.5.3 (9 Nov 2026): string values, variable labels and value labels that contain a line break or `</script>` no longer break the page. Before, one such value made every table on the page render empty while `build` still reported success.
+- 1.5.5 (26 Nov 2026): `output(table)` without `vars()` shows every variable in memory.
+- 1.5.4 (9 Nov 2026): The abbreviations `c()`, `o(raw)`, and `l()` work, and the text options and `calc()` code may contain double quotes. A number input now has no limits unless `min()` or `max()` is given, an unknown `input()` or `output()` type is an error, and `export()` accepts `~`, backslash, and UNC paths.
+- 1.5.3 (9 Nov 2026): String values, variable labels, and value labels may contain line breaks and `</script>`.
 
 ---
 

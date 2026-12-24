@@ -30,19 +30,21 @@ Consolidated Syntax (Recommended):
 {synoptset 20 tabbed}{...}
 {synopthdr:Core Options}
 {synoptline}
-{synopt:{opt i:nput(type)}}Define an input component. {it:type} can be {cmd:num} (numeric input) or {cmd:check} (checkbox).{p_end}
-{synopt:{opt o:utput(type)}}Define an output component. {it:type} can be {cmd:val} (card with a value), {cmd:table} (DataTable), or {cmd:raw} (raw HTML, given in {opt label()}).{p_end}
+{synopt:{opt i:nput(type)}}Define an input component. {it:type} can be {cmd:num} or {cmd:number} (numeric input), or {cmd:check} or {cmd:checkbox}.{p_end}
+{synopt:{opt o:utput(type)}}Define an output component. {it:type} can be {cmd:val} or {cmd:value} (card with a value), {cmd:table} (DataTable), or {cmd:raw} (raw HTML, given in {opt label()}).{p_end}
 {synopt:{opt c:alc(string)}}Add JavaScript logic to the {cmd:updateDashboard()} function.{p_end}
-{synoptline}
-{p 4 6 2}Any other {opt input()} or {opt output()} type is an error (r(198)).{p_end}
 {synopt:{opt build}}Finalize and generate the HTML dashboard.{p_end}
 {synoptline}
+{p 4 6 2}Any other {opt input()} or {opt output()} type is an error (r(198)).{p_end}
 
 {marker options}{...}
 {title:Options}
 
 {pstd}
-{bf:Initialization Options} (Used with {opt build} or on first call)
+{bf:Initialization Options} (give these on the first call, which starts a new
+dashboard).  Do not add {opt title()} or {opt replace} to the {opt build}
+line: either one clears every component registered so far.
+{opt subtitle()} is used only together with {opt title()} or {opt replace}.
 
 {phang}
 {opt t:itle(string)}: Sets the dashboard title displayed at the top and in the browser tab.
@@ -85,7 +87,7 @@ Without {opt vars()}, the table shows every variable in memory when {opt output(
 Labeled numeric variables display their value-label text (e.g. {cmd:Foreign} instead of {cmd:1});
 unlabeled values fall back to the number, string variables are shown as-is, and missing values
 are blank. Text with quotes, apostrophes, backslashes, line breaks, or {cmd:<} characters (such as
-{cmd:</script>}) is escaped for the page's JavaScript, so it can no longer break the table; a line
+{cmd:</script>}) is escaped for the page's JavaScript and displays as it is in the data; a line
 break inside a value shows as a space when the browser renders the cell.
 
 {phang}
@@ -154,11 +156,11 @@ only link between the two halves: {opt calc()} reaches a control or a panel with
 passed through untouched, so anything the browser understands works.{p_end}
 
 {pstd}
-{bf:Each dashboard needs its own} {opt replace}. The pieces accumulate in global
-macros until an init clears them, so building a second dashboard without
-{opt replace} carries the first one's panels along too. {cmd:build} reports how
-many controls and panels it wrote -- if that count is higher than you expect,
-that is the reason.{p_end}
+{bf:Start each dashboard with} {opt title()} or {opt replace}. The pieces
+accumulate in global macros until one of these clears them, so building a second
+dashboard without either carries the first one's panels along too. {cmd:build}
+reports how many controls and panels it wrote -- if that count is higher than
+you expect, that is the reason.{p_end}
 
 {pstd}
 {bf:All tables come from the data in memory when} {cmd:build} {bf:runs}, not from
@@ -539,19 +541,16 @@ widths to work from, so ask it to recompute them when it becomes visible.{p_end}
 {title:Changes}
 
 {phang}1.5.5 (26nov2026): {opt output(table)} without {opt vars()} shows every
-variable in memory; it stopped at {cmd:build} with r(111), or at once with
-"varlist required" when {opt toggles} was given.{p_end}
+variable in memory.{p_end}
 
-{phang}1.5.4 (09nov2026): the abbreviations {cmd:c()}, {cmd:o(raw)} and
-{cmd:l()} work (they were silently dropped); compound-quoted {opt calc()} code
-reaches the page without its delimiters; double quotes in {opt title()},
-{opt label()} and the other text options no longer stop the command;
-{opt min()} and {opt max()} are written only when given (they defaulted to
--1000 and 1000); an unknown {opt input()} or {opt output()} type is an error;
-{opt export()} expands a leading {cmd:~} and accepts backslash and UNC paths.{p_end}
+{phang}1.5.4 (09nov2026): The abbreviations {cmd:c()}, {cmd:o(raw)}, and
+{cmd:l()} work, and the text options and {opt calc()} code may contain double
+quotes.  A number input now has no limits unless {opt min()} or {opt max()} is
+given, an unknown {opt input()} or {opt output()} type is an error, and
+{opt export()} accepts {cmd:~}, backslash, and UNC paths.{p_end}
 
-{phang}1.5.3 (09nov2026): line breaks and {cmd:</script>} in table data no
-longer blank the page.{p_end}
+{phang}1.5.3 (09nov2026): String values, variable labels, and value labels may
+contain line breaks and {cmd:</script>}.{p_end}
 
 
 {title:Companion book}
@@ -570,7 +569,7 @@ Booth, E. A., and E. Teas.  January 2027.
 {title:Author}
 
 {pstd}
-Eric A. Booth{break}
+Eric A. Booth, Sr Researcher{break}
 Texas 2036{break}
 Email: {browse "mailto:eric.a.booth@gmail.com":eric.a.booth@gmail.com}{break}
 GitHub: {browse "https://www.github.com/ericabooth":www.github.com/ericabooth}
