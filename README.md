@@ -125,7 +125,7 @@ webdoc close
 
 Run it and you get `mwe_statashiny.html` (open this), plus `shiny_table.html` and `shiny_viz.html` beside it.
 
-> ⚠️ **iframe gotcha (read this).** When you open the report by double-clicking it (a `file://` URL), browsers only let an iframe load files **from the same folder**. So always `export()` your widgets with a **plain filename** (no path) — that writes them next to the report — and reference them with a plain filename in `wdiframe`/`<iframe src=...>`. If a panel shows up blank, this is almost always why. (Hosting the folder on a web server, like GitHub Pages, removes the restriction entirely.)
+> ⚠️ **iframe gotcha (read this).** When you open the report by double-clicking it (a `file://` URL), some browsers may refuse to show an iframe whose file is **in another folder**. So always `export()` your widgets with a **plain filename** (no path) — that writes them next to the report — and reference them with a plain filename in `wdiframe`/`<iframe src=...>`. If a panel shows up blank, this is almost always why. (Hosting the folder on a web server, like GitHub Pages, removes the restriction entirely.)
 
 ---
 
@@ -134,12 +134,12 @@ Run it and you get `mwe_statashiny.html` (open this), plus `shiny_table.html` an
 | Command | What it makes |
 | --- | --- |
 | `statashiny, title(...) replace` | Start a new dashboard |
-| `statashiny ID, output(table) [vars(...)]` | Searchable/sortable DataTable from variables in memory (all of them when `vars()` is omitted) |
-| `statashiny ID, output(table) vars(...) toggles` | …plus auto checkboxes to show/hide each column |
+| `statashiny ID, output(table) label(...) [vars(...)]` | Searchable/sortable DataTable from variables in memory (all of them when `vars()` is omitted) |
+| `statashiny ID, output(table) label(...) vars(...) toggles` | …plus auto checkboxes to show/hide each column |
 | `statashiny ID, output(val) label(...) [prefix() suffix()]` | A value "card" that JavaScript fills in |
 | `statashiny ID, output(raw) label("<...html...>")` | Drop in arbitrary HTML (e.g. a chart container) |
-| `statashiny ID, input(num) val() min() max() step()` | A numeric input the user can change (no limits unless `min()`/`max()` are given) |
-| `statashiny ID, input(check) [checked]` | A checkbox |
+| `statashiny ID, input(num) label(...) [val() min() max() step()]` | A numeric input the user can change (no limits unless `min()`/`max()` are given) |
+| `statashiny ID, input(check) label(...) [checked]` | A checkbox |
 | `statashiny, calc("...JS...")` | Add JavaScript to the live `updateDashboard()` function (use compound quotes, ``calc(`"...JS with "quotes"..."')``, when the code holds a double quote) |
 | `statashiny, build export("file.html") [open]` | Write the HTML (and optionally open it) |
 

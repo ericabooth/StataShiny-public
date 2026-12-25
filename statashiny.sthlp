@@ -67,7 +67,8 @@ page as given, so HTML tags in it are rendered.
 {bf:Input/Output Options}
 
 {phang}
-{opt l:abel(string)}: The label or display text for the component.
+{opt l:abel(string)}: The label or display text for the component.  Required for every
+input and output.
 
 {phang}
 {opt val(string)}: Initial value for numeric inputs.
@@ -87,8 +88,9 @@ Without {opt vars()}, the table shows every variable in memory when {opt output(
 Labeled numeric variables display their value-label text (e.g. {cmd:Foreign} instead of {cmd:1});
 unlabeled values fall back to the number, string variables are shown as-is, and missing values
 are blank. Text with quotes, apostrophes, backslashes, line breaks, or {cmd:<} characters (such as
-{cmd:</script>}) is escaped for the page's JavaScript and displays as it is in the data; a line
-break inside a value shows as a space when the browser renders the cell.
+{cmd:</script>}) is escaped for the page's JavaScript, so it cannot break the page.
+The browser reads each cell as HTML, however, so text that looks like a tag (such as
+{cmd:<none>}) does not show, and a line break inside a value shows as a space.
 
 {phang}
 {opt toggles}: (With {opt output(table)}) Automatically generates column-toggling checkboxes in the sidebar.
@@ -185,13 +187,8 @@ Example code to embed a dashboard:
 {pstd}
 {bf:Embedding into another HTML report — important:} When the parent HTML
 is opened via {cmd:file://} (the default when you double-click an HTML
-file in your file manager), modern browsers (Chrome, Safari, Firefox)
-enforce the same-origin policy {it:per directory} for the {cmd:file://}
-scheme — i.e. an iframe in {cmd:/Reports/page.html} cannot load
-{cmd:/Dashboards/widget.html} even though both paths resolve correctly
-on disk. The iframe silently fails (blank panel, or a CORS error in the
-browser's JS console). Safari is the strictest; Chrome and Firefox are
-slightly more permissive but still block cross-directory by default.
+file in your file manager), some browsers may refuse to show an iframe
+whose file is in another folder, and the panel is then blank.
 
 {pstd}
 {bf:Fix:} write the dashboard into the {it:same directory} as the parent
@@ -268,7 +265,7 @@ output shows a point estimate, a StataShiny dashboard allows stakeholders to:
     statashiny chart_area, output(val) label("Visual Distribution")
 
     statashiny, calc("if (!window.ciChart) { ")
-    statashiny, calc("  let ctx = document.getElementById('chart_area'); ")
+    statashiny, calc("  let ctx = document.getElementById('chart_area'); ctx.textContent = ''; ")
     statashiny, calc("  let cv = document.createElement('canvas'); ctx.appendChild(cv); ")
     statashiny, calc("  window.ciChart = new Chart(cv, { type: 'line', data: { labels: [], ")
     statashiny, calc("    datasets: [ { label: 'Curve', data: [], borderColor: '#0d6efd' }, ")
@@ -331,7 +328,8 @@ output shows a point estimate, a StataShiny dashboard allows stakeholders to:
     statashiny, calc("  window.myChart = new Chart(cv, { type: 'line', data: { labels: [], ")
     statashiny, calc("    datasets: [ ")
     statashiny, calc("      {label: 'Prediction', data: [], borderColor: '#0d6efd', fill: false, zIndex: 10}, ")
-    statashiny, calc("      {label: 'Uncertainty (Sim)', data: [], backgroundColor: 'rgba(108,117,125,0.1)', borderDash: [5,5], fill: true, pointRadius: 0} ")
+    statashiny, calc("      {label: 'Uncertainty (Sim)', data: [], backgroundColor: 'rgba(108,117,125,0.1)', borderDash: [5,5], fill: true, pointRadius: 0}, ")
+    statashiny, calc("      {label: 'Lower bound (Sim)', data: [], borderDash: [5,5], fill: false, pointRadius: 0} ")
     statashiny, calc("    ] }, options: { maintainAspectRatio: false, scales: { y: { min: 0 } } } }); ")
     statashiny, calc("} ")
 
@@ -351,7 +349,8 @@ output shows a point estimate, a StataShiny dashboard allows stakeholders to:
     statashiny, calc("  path.push(val); low.push(u ? val - 1.96*se_sim : val); high.push(u ? val + 1.96*se_sim : val); ")
     statashiny, calc("} ")
     statashiny, calc("window.myChart.data.labels = labels; window.myChart.data.datasets[0].data = path; ")
-    statashiny, calc("window.myChart.data.datasets[1].data = high; window.myChart.data.datasets[1].fill = u ? 0 : false; ")
+    statashiny, calc("window.myChart.data.datasets[1].data = high; window.myChart.data.datasets[2].data = low; ")
+    statashiny, calc("window.myChart.data.datasets[1].fill = u ? 2 : false; ")
     statashiny, calc("window.myChart.update(); ")
 
     statashiny, build open
@@ -370,7 +369,7 @@ output shows a point estimate, a StataShiny dashboard allows stakeholders to:
     statashiny chart_container, output(val) label("Live Histogram")
     
     statashiny, calc("if (!window.hChart) { ")
-    statashiny, calc("  let ctx = document.getElementById('chart_container'); ")
+    statashiny, calc("  let ctx = document.getElementById('chart_container'); ctx.textContent = ''; ")
     statashiny, calc("  let cv = document.createElement('canvas'); ctx.appendChild(cv); ")
     statashiny, calc("  window.hChart = new Chart(cv, { type: 'bar', data: { labels: [], ")
     statashiny, calc("    datasets: [{label: 'Freq', data: [], backgroundColor: '#0dcaf0'}] } }); ")
@@ -380,7 +379,7 @@ output shows a point estimate, a StataShiny dashboard allows stakeholders to:
     statashiny, calc("let data = []; for(let i=0; i<n; i++) { let s=0; for(let j=0; j<6; j++) s+=Math.random(); data.push(s-3); } ")
     statashiny, calc("let counts = new Array(b).fill(0); ")
     statashiny, calc("data.forEach(v => { let idx = Math.floor(((v+3)/6)*b); if(idx>=0 && idx<b) counts[idx]++; }); ")
-    statashiny, calc("window.hChart.data.labels = Array.from({length: b}, (_, i) => (i - b/2).toFixed(1)); ")
+    statashiny, calc("window.hChart.data.labels = Array.from({length: b}, (_, i) => (-3 + 6*(i + 0.5)/b).toFixed(2)); ")
     statashiny, calc("window.hChart.data.datasets[0].data = counts; window.hChart.update(); ")
     
     statashiny, build open

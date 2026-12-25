@@ -68,7 +68,7 @@ statashiny, calc("let b = parseInt(document.getElementById('bins').value); ")
 statashiny, calc("let data = []; for(let i=0; i<n; i++) { let s=0; for(let j=0; j<6; j++) s+=Math.random(); data.push(s-3); } ")
 statashiny, calc("let counts = new Array(b).fill(0); ")
 statashiny, calc("data.forEach(v => { let idx = Math.floor(((v+3)/6)*b); if(idx>=0 && idx<b) counts[idx]++; }); ")
-statashiny, calc("window.hChart.data.labels = Array.from({length: b}, (_, i) => (i - b/2).toFixed(1)); ")
+statashiny, calc("window.hChart.data.labels = Array.from({length: b}, (_, i) => (-3 + 6*(i + 0.5)/b).toFixed(2)); ")
 statashiny, calc("window.hChart.data.datasets[0].data = counts; window.hChart.update(); ")
 statashiny, build export("shiny_viz.html")
 
