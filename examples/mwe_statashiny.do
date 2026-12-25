@@ -58,8 +58,9 @@ statashiny chart_container, output(val) label("Simulated Normal Histogram")
 
 statashiny, calc("if (!window.hChart) { ")
 statashiny, calc("  let ctx = document.getElementById('chart_container'); ")
+statashiny, calc("  ctx.textContent = ''; ctx.style.cssText = 'display:block; height:300px'; ")
 statashiny, calc("  let cv = document.createElement('canvas'); ctx.appendChild(cv); ")
-statashiny, calc("  window.hChart = new Chart(cv, { type: 'bar', data: { labels: [], ")
+statashiny, calc("  window.hChart = new Chart(cv, { type: 'bar', options: { maintainAspectRatio: false }, data: { labels: [], ")
 statashiny, calc("    datasets: [{label: 'Frequency', data: [], backgroundColor: '#0d6efd'}] } }); ")
 statashiny, calc("} ")
 statashiny, calc("let n = parseInt(document.getElementById('obs').value); ")
@@ -75,7 +76,7 @@ statashiny, build export("shiny_viz.html")
 *====================================================================*
 * STEP 3.  Build the webdoc2 report page that ties it all together    *
 *====================================================================*
-wdinit mwe_statashiny, replace
+wdinit mwe_statashiny, replace title("statashiny and webdoc2 example")
 
 * Navbar with in-page anchor links
 wdnavbar StataShiny + webdoc2 Demo

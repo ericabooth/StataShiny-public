@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="format-detection" content="telephone=no">
-<title>mwe_statashiny.html</title>
+<title>statashiny and webdoc2 example</title>
 <style>
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -387,7 +387,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="container-fluid">
 <a class="navbar-brand" href="#">StataShiny + webdoc2 Demo</a>
 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
-<div class="collapse navbar-collapse" id="mainNavbar"><ul class="navbar-nav me-auto mb-2 mb-lg-0">
+<div class="collapse navbar-collapse" id="mainNavbar"><ul class="navbar-nav flex-wrap me-auto mb-2 mb-lg-0">
 <li class="nav-item dropdown">
 <a class="nav-link dropdown-toggle" href="#" id="wdNavDD1" role="button" data-bs-toggle="dropdown" aria-expanded="false">Sections</a>
 <ul class="dropdown-menu" aria-labelledby="wdNavDD1">
@@ -420,7 +420,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </samp></pre>
 <h2 id="regression-collapsible">Regression (collapsible)</h2>
 <p>Click to reveal the model. Price regressed on fuel economy, weight, and origin:</p>
-<div class="mb-4"> <div class="accordion" id="accordionExample"> <div class="accordion-item"> <h2 class="accordion-header"> <button class="accordion-button collapsed text-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="false" aria-controls="collapse"> <small>Click to view code</small> </button></h2> <div id="collapse" class="accordion-collapse collapse" data-bs-parent="#accordionExample"><div class="accordion-body">
+<div class="mb-4"> <div class="accordion" id="wdAcc1"> <div class="accordion-item"> <h2 class="accordion-header"> <button class="accordion-button collapsed text-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapse1" aria-expanded="false" aria-controls="collapse1"> <small>Click to view code</small> </button></h2> <div id="collapse1" class="accordion-collapse collapse" data-bs-parent="#wdAcc1"><div class="accordion-body">
 <pre id="stlog-2" class="stlog"><samp><span class="stinp">. sysuse auto, clear</span>
 (1978 automobile data)
 
