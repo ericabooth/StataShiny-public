@@ -120,8 +120,9 @@ or a path starting with a backslash, including {cmd:\\server} UNC paths) — use
 {phang2}
 Default: {cmd:statashiny_dashboard.html} in the current working directory.
 {bf:Tip:} when embedding the dashboard in another HTML page via an
-{cmd:<iframe>}, browsers require the dashboard and the parent HTML to live
-in the {it:same directory} when opened via {cmd:file://}
+{cmd:<iframe>}, save the dashboard in the parent HTML's folder, or in a
+folder inside it, and use a relative path, because pages opened via {cmd:file://}
+may not show a file from elsewhere
 (see "Embedding into another HTML report" below).
 
 
@@ -192,8 +193,8 @@ file in your file manager), some browsers may refuse to show an iframe
 whose file is in another folder, and the panel is then blank.
 
 {pstd}
-{bf:Fix:} write the dashboard into the {it:same directory} as the parent
-report and use a relative path in the {cmd:<iframe>}:
+{bf:Fix:} write the dashboard into the parent report's folder, or into a folder
+inside it, and use a relative path in the {cmd:<iframe>}:
 
 {hline}
 {cmd}
@@ -203,7 +204,7 @@ report and use a relative path in the {cmd:<iframe>}:
              vars(foreign price mpg weight length)
     statashiny, build export("mytable.html") open
 
-    * In your parent HTML (anywhere in the same directory), write:
+    * In your parent HTML (saved in the same folder), write:
     *   <iframe src="mytable.html" width="100%" height="700px" frameborder="0"></iframe>
 {txt}{hline}
 
@@ -480,11 +481,11 @@ ordinary page element and {opt calc()} is plain JavaScript: hide and show them
 with {cmd:style.display}.{p_end}
 
 {pstd}
-Two things in this example are worth stealing. {cmd:closest('.statashiny-component')}
+You can reuse two parts of this example. {cmd:closest('.statashiny-component')}
 walks up from an output's id to the card that wraps it, so you can hide a whole
 panel rather than just its contents. And the table writer leaves its rows in a
 JavaScript array named {cmd:data_}{it:id}, so the summary cards below are computed
-from exactly the same data the table shows -- no second pass over the data.{p_end}
+from the same data the table shows.{p_end}
 
 {hline}
 {cmd}
@@ -532,8 +533,8 @@ from exactly the same data the table shows -- no second pass over the data.{p_en
 {pstd}
 With {cmd:sysuse auto} this shows 74 cars and a mean price of 6165, matching
 {cmd:summarize price}. Set the selector to 2 and the cards give way to the
-table; untick the box and the notes panel disappears. The last {opt calc()}
-line matters: a DataTable that was hidden when it was first drawn has no column
+table; untick the box and the notes panel disappears. Keep the last {opt calc()}
+line. A DataTable that was hidden when it was first drawn has no column
 widths to work from, so ask it to recompute them when it becomes visible.{p_end}
 
 
