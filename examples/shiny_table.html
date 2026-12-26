@@ -10,7 +10,8 @@
 <hr></div></div><div class='row'>
 <div class='col-12'>  <div class="card mb-3 statashiny-component"><div class="card-body"><h6 class="card-subtitle mb-3 text-muted uppercase small fw-bold">Automobile Descriptives by Origin</h6><div class="table-responsive"><table id="autotab" class="table table-hover table-sm stripe row-border" style="width:100%"></table></div></div></div> </div></div></div>
 <script>
-var cols_autotab = [{ title: 'Origin' },{ title: 'Mean Price ($)' },{ title: 'Mean MPG' },{ title: 'Mean Weight (lbs)' },{ title: 'Mean Length (in)' },{ title: 'Number of Cars' },]; var data_autotab = [['Domestic', 6072.4228515625, 19.82692337036133, 3317.115478515625, 196.1346130371094, 52, ],['Foreign', 6384.681640625, 24.77272796630859, 2315.9091796875, 168.5454559326172, 22, ],]; window.table_autotab = null;
+function statashiny_fmt(p){ var m={}; p.forEach(function(x){ m[x[0]]=x[1]; }); return function(d,type){ return (type==='display'||type==='filter') && typeof d==='number' && m[d]!==undefined ? m[d] : d; }; }
+var cols_autotab = [{ title: 'Origin' },{ title: 'Mean Price ($)', render: statashiny_fmt([[6072.423,'6,072.4'],[6384.6816,'6,384.7'],]) },{ title: 'Mean MPG', render: statashiny_fmt([[19.826923,'19.8269'],[24.772728,'24.7727'],]) },{ title: 'Mean Weight (lbs)', render: statashiny_fmt([[2315.9092,'2,315.9'],[3317.1155,'3,317.1'],]) },{ title: 'Mean Length (in)', render: statashiny_fmt([[168.54546,'168.545'],[196.13461,'196.135'],]) },{ title: 'Number of Cars' },]; var data_autotab = [['Domestic', 6072.423, 19.826923, 3317.1155, 196.13461, 52, ],['Foreign', 6384.6816, 24.772728, 2315.9092, 168.54546, 22, ],]; window.table_autotab = null;
 $(document).ready(function(){ window.table_autotab = $('#autotab').DataTable({data:data_autotab, columns:cols_autotab, pageLength:10}); });
 function updateDashboard(){ try{ 
 

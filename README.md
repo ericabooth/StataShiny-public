@@ -161,6 +161,7 @@ Because Pages serves over `https://`, the `file://` iframe restriction disappear
 
 ## Changes
 
+- 1.5.6 (25 Dec 2026): Tables show each number and date in its Stata display format; sorting and `calc()` use the number itself. `build` replaces an earlier page only when the new page is complete.
 - 1.5.5 (26 Nov 2026): `output(table)` without `vars()` shows every variable in memory.
 - 1.5.4 (9 Nov 2026): The abbreviations `c()`, `o(raw)`, and `l()` work, and the text options and `calc()` code may contain double quotes. A number input now has no limits unless `min()` or `max()` is given, an unknown `input()` or `output()` type is an error, and `export()` accepts `~`, backslash, and UNC paths.
 - 1.5.3 (9 Nov 2026): String values, variable labels, and value labels may contain line breaks and `</script>`.

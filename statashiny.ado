@@ -1,6 +1,9 @@
-*! version 1.5.5  26nov2026  Eric A. Booth
+*! version 1.5.6  25dec2026  Eric A. Booth
 *! statashiny: build interactive HTML dashboards and data tables from Stata
 * Version list
+*  1.5.6  25dec2026  tables show each number and date in its Stata display
+*                    format; the page file is replaced only when the new page
+*                    is complete.
 *  1.5.5  26nov2026  output(table) without vars() shows every variable in
 *                    memory.
 *  1.5.4  09nov2026  The abbreviations c(), o(raw), and l() work; text options
@@ -265,13 +268,23 @@ program define _statashiny_build
         }
     }
 
+    * The page is written to a temporary file and copied to its place at the
+    * end, so a build that stops leaves an earlier page as it was.  Appending
+    * nothing shows here whether the file can be written.
     tempname fh
-    cap file open `fh' using `"`path'"', write replace
-    if _rc {
+    tempfile newpage
+    capture confirm file `"`path'"'
+    local isnew = (_rc != 0)
+    cap file open `fh' using `"`path'"', write append
+    local rc = _rc
+    capture file close `fh'
+    if !`rc' & `isnew' capture erase `"`path'"'
+    if `rc' {
         di as error `"statashiny build: cannot write to "`path'""'
         di as error `"  (check that the directory exists and is writable)"'
         exit 603
     }
+    quietly file open `fh' using `"`newpage'"', write replace
     local title : copy global S_title
     local subtitle : copy global S_subtitle
     local inputs : copy global S_inputs
@@ -320,6 +333,10 @@ program define _statashiny_build
         file write `fh' `"<div class='col-12'> `macval(outputs)' </div></div></div>"' _n
     }
     file write `fh' "<script>" _n
+    if trim("$S_table_list") != "" {
+        file write `fh' "function statashiny_fmt(p){ var m={}; p.forEach(function(x){ m[x[0]]=x[1]; });" ///
+            " return function(d,type){ return (type==='display'||type==='filter') && typeof d==='number' && m[d]!==undefined ? m[d] : d; }; }" _n
+    }
     local tlist "$S_table_list"
     while "`tlist'" != "" {
         gettoken entry tlist : tlist, parse("|")
@@ -349,7 +366,16 @@ program define _statashiny_build
             * rendered empty.  Escape it with the same helper as the values
             * (_statashiny_jsesc, at the end of this file).
             mata: st_local("lab", _statashiny_jsesc(st_local("lab")))
-            file write `fh' `"{ title: '`macval(lab)'' },"'
+            * The cells hold plain numbers, which sorting and calc() use; the
+            * render function shows them in the variable's display format.
+            local nren 0
+            capture confirm numeric variable `v'
+            if !_rc mata: _statashiny_fmtpairs("`v'")
+            file write `fh' `"{ title: '`macval(lab)''"'
+            forvalues j = 1/`nren' {
+                file write `fh' `"`macval(ren`j')'"'
+            }
+            file write `fh' " },"
         }
         file write `fh' "]; var data_`id' = ["
         forvalues i = 1/`=_N' {
@@ -372,7 +398,7 @@ program define _statashiny_build
                     file write `fh' "null, "
                 }
                 else {
-                    local val = `v'[`i']
+                    mata: st_local("val", _statashiny_num(st_data(`i', "`v'"), st_vartype("`v'") == "float"))
                     * Labeled numeric: emit the value-label text (as a JS string)
                     * instead of the bare numeric code, e.g. "Foreign" not 1.
                     * Falls back to the number when the value has no label entry.
@@ -398,6 +424,11 @@ program define _statashiny_build
     file write `fh' "$(document).ready(function(){ setTimeout(updateDashboard, 700); });" _n
     file write `fh' "</script></body></html>" _n
     file close `fh'
+    capture copy `"`newpage'"' `"`path'"', replace
+    if _rc {
+        di as error `"statashiny build: cannot write to "`path'""'
+        exit 603
+    }
     di as txt "StataShiny built: `n_ctrl' control(s), `n_panel' panel(s)." ///
        _n as txt "  (start a new dashboard with -statashiny, title(...) replace-;" ///
        _n as txt "   without it, panels accumulate from the previous one.)" ///
@@ -452,6 +483,86 @@ string scalar _statashiny_jsesc(string scalar s)
     s = subinstr(s, uchar(8233), bs + "u2029")
     s = subinstr(s, "<", bs + "u003c")
     return(s)
+}
+
+// A number as JavaScript text, or "null" when missing.  Floats are
+// written with the fewest digits, from 6 to 9, that give back the same
+// float, so 14.2 stays 14.2 rather than 14.19999980926514.  Other types are written so the value reads back
+// exactly.  strofreal() always uses "." whatever -set dp- says.
+string scalar _statashiny_num(real scalar x, real scalar isfloat)
+{
+    real scalar y, e, d
+    string scalar s
+
+    if (missing(x)) return("null")
+    y = x
+    if (isfloat) {
+        // Mata has no float(): keep a shorter value only when it is less
+        // than half a float step from x, so it reads back as the same float.
+        if (x != 0) {
+            e = floor(log(abs(x))/log(2))
+            if (2^e > abs(x))      e = e - 1
+            if (2^(e+1) <= abs(x)) e = e + 1
+            for (d = 5; d <= 8; d++) {
+                y = strtoreal(strofreal(x, "%" + strofreal(d + 8) + "." + strofreal(d) + "e"))
+                // below a power of two the floats are twice as close together
+                if (abs(y - x) < 2^(e - 24 - (abs(x) < 2^e*(1 + 1e-9) & abs(y) < abs(x)))) break
+            }
+        }
+    }
+    if (y == floor(y) & abs(y) <= 9007199254740992) s = strofreal(y, "%21.0f")
+    else {
+        s = strofreal(y, "%17.0g")
+        if (strtoreal(s) != y) s = strofreal(y, "%21.0g")
+        if (strtoreal(s) != y) s = strofreal(y, "%24.16e")
+    }
+    s = strtrim(s)
+    if (substr(s, 1, 1) == ".")       s = "0" + s
+    else if (substr(s, 1, 2) == "-.") s = "-0" + substr(s, 2, .)
+    return(s)
+}
+
+// ", render: statashiny_fmt([[number,'text'],...])" for a numeric variable:
+// one pair for each distinct value whose text in the display format differs
+// from the number itself.  Labeled values are left out (the cell is already
+// the label's text).  The text goes to the caller's locals ren1, ren2, ...
+// (at most 500 pairs in each, for the macro length of the smaller Stata
+// editions) and their number to nren; 0 when there is no pair.
+void _statashiny_fmtpairs(string scalar v)
+{
+    real colvector x
+    string colvector p
+    string scalar f, n, t, lab
+    real scalar i, isfl, k
+
+    st_local("nren", "0")
+    x = uniqrows(st_data(., v))
+    x = select(x, x :< .)
+    if (rows(x) == 0) return
+    f    = st_varformat(v)
+    isfl = (st_vartype(v) == "float")
+    lab  = st_varvaluelabel(v)
+    if (lab != "") {
+        if (!st_vlexists(lab)) lab = ""
+    }
+    p = J(rows(x), 1, "")
+    for (i = 1; i <= rows(x); i++) {
+        if (lab != "") {
+            if (st_vlmap(lab, x[i]) != "") continue
+        }
+        n = _statashiny_num(x[i], isfl)
+        t = strtrim(strofreal(x[i], f))
+        if (t != n) p[i] = "[" + n + ",'" + _statashiny_jsesc(t) + "'],"
+    }
+    p = select(p, p :!= "")
+    if (rows(p) == 0) return
+    p[1] = ", render: statashiny_fmt([" + p[1]
+    p[rows(p)] = p[rows(p)] + "])"
+    k = ceil(rows(p)/500)
+    for (i = 1; i <= k; i++) {
+        st_local("ren" + strofreal(i), invtokens(p[|(i - 1)*500 + 1 \ min((i*500, rows(p)))|]', ""))
+    }
+    st_local("nren", strofreal(k))
 }
 
 // ---------------------------------------------------------------------------

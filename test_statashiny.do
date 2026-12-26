@@ -127,6 +127,50 @@ local ok = (`"$S_table_list"' == "")
 _t_check "`ok'" "no data in memory: nothing registered"
 
 * ---------------------------------------------------------------------------
+* 1b. Display formats, plain numbers in the cells, and an earlier page kept
+* ---------------------------------------------------------------------------
+di as txt _n "1b. display formats and replacing a page"
+clear
+input str2 id float x double d long n byte g
+"a" 19.8 24465 4099 1
+"b" 6072.4228515625 24466 15906 2
+"c" . . . .
+end
+format d %td
+format n %8.0gc
+format x %9.2f
+label define g 1 "One" 2 "Two"
+label values g g
+statashiny, title("Formats") replace
+statashiny t5, output(table) label("Formats")
+capture noisily statashiny, build export("formats.html")
+_t_check "(_rc == 0)" "build a table with formats"
+mata: st_numscalar("r_n", _t_count("formats.html", "['a', 19.8, 24465, 4099, 'One', ],['b', 6072.423, 24466, 15906, 'Two', ],['c', null, null, null, null, ]"))
+_t_check "(r_n == 1)" "cells hold plain numbers"
+mata: st_numscalar("r_n", _t_count("formats.html", "[24465,'25dec2026'],[24466,'26dec2026'],"))
+_t_check "(r_n == 1)" "dates are shown in their format"
+mata: st_numscalar("r_n", _t_count("formats.html", "[4099,'4,099'],[15906,'15,906'],"))
+_t_check "(r_n == 1)" "commas from the display format"
+mata: st_numscalar("r_n", _t_count("formats.html", "[6072.423,'6072.42'],"))
+_t_check "(r_n == 1)" "decimals from the display format"
+copy "formats.html" "formats_before.html", replace
+drop d
+capture noisily statashiny, build export("formats.html")
+_t_check "(_rc == 111)" "a table variable that is gone: r(111)"
+mata: st_numscalar("r_n", _t_same("formats.html", "formats_before.html"))
+_t_check "(r_n == 1)" "the earlier page is unchanged"
+clear
+set obs 1201
+gen double z = _n/3
+statashiny, title("Many") replace
+statashiny t6, output(table) label("Many")
+statashiny, build export("many.html")
+mata: st_numscalar("r_n", _t_count("many.html", "[0.3333333333333333148,'.33333333'],"))
+_t_check "(r_n == 1)" "many distinct values: first pair"
+mata: st_numscalar("r_n", _t_count("many.html", "'400'],])") + _t_count("many.html", "'400.33333'],])"))
+_t_check "(r_n == 1)" "many distinct values: list is closed"
+
+* ---------------------------------------------------------------------------
 * 2. Smoke test: every example block in statashiny.sthlp runs and builds.
 *    The blocks between {cmd} and {txt}{hline} are copied into do-files
 *    verbatim, with a trailing -open- dropped so no browser starts.

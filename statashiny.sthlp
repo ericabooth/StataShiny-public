@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.5.5 26nov2026 Eric A. Booth}{...}
+{* *! version 1.5.6 25dec2026 Eric A. Booth}{...}
 {viewerjumpto "Syntax" "statashiny##syntax"}{...}
 {viewerjumpto "Options" "statashiny##options"}{...}
 {viewerjumpto "Description" "statashiny##description"}{...}
@@ -86,8 +86,9 @@ so by default the input has no lower or upper limit. {opt step()} defaults to
 {opt vars(varlist)}: Specifies variables from Stata memory to include in an {opt output(table)}.
 Without {opt vars()}, the table shows every variable in memory when {opt output(table)} runs.
 Labeled numeric variables display their value-label text (e.g. {cmd:Foreign} instead of {cmd:1});
-unlabeled values fall back to the number, string variables are shown as-is, and missing values
-are blank. Text with quotes, apostrophes, backslashes, line breaks, or {cmd:<} characters (such as
+other numeric variables and dates are shown in their Stata display format (set it with
+{helpb format}), string variables are shown as-is, and missing values
+are blank. Sorting and {opt calc()} code use the number itself. Text with quotes, apostrophes, backslashes, line breaks, or {cmd:<} characters (such as
 {cmd:</script>}) is escaped for the page's JavaScript, so it cannot break the page.
 The browser reads each cell as HTML, however, so text that looks like a tag (such as
 {cmd:<none>}) does not show, and a line break inside a value shows as a space.
@@ -538,6 +539,10 @@ widths to work from, so ask it to recompute them when it becomes visible.{p_end}
 
 {marker changes}{...}
 {title:Changes}
+
+{phang}1.5.6 (25dec2026): Tables show each number and date in its Stata display
+format; sorting and {opt calc()} use the number itself.  {opt build} replaces
+an earlier page only when the new page is complete.{p_end}
 
 {phang}1.5.5 (26nov2026): {opt output(table)} without {opt vars()} shows every
 variable in memory.{p_end}
